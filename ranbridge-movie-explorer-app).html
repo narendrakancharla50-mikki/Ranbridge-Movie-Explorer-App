@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Movie Explorer — Ranbridge</title>
+<style>
+  :root {
+    --bg: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    --card: #ffffff;
+    --accent: #ff3b3f;
+    --muted: #666;
+    --text-light: #f1f1f1;
+  }
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: var(--bg);
+    color: var(--text-light);
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 1150px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  h1 {
+    color: #ffeb3b;
+    margin: 0;
+    font-size: 1.6rem;
+  }
+  .controls {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+  }
+  input {
+    padding: .6rem;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    width: 320px;
+  }
+  button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: .6rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .3s;
+  }
+  button:hover { background: #d92d31; }
+  
+  /* Featured Movies */
+  .featured {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .featured-card {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 18px rgba(0,0,0,.4);
+    transition: transform .3s;
+  }
+  .featured-card:hover {
+    transform: scale(1.05);
+  }
+  .featured-card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+  }
+  .featured-card span {
+    position: absolute;
+    bottom: 0;
+    background: rgba(0,0,0,.6);
+    color: #fff;
+    width: 100%;
+    text-align: center;
+    padding: .5rem;
+    font-weight: 600;
+  }
+
+  /* Movie grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 6px 14px rgba(0,0,0,.3);
+    display: flex;
+    flex-direction: column;
+    transition: transform .3s;
+  }
+  .card:hover { transform: scale(1.05); }
+  .poster {
+    height: 240px;
+    background-size: cover;
+    background-position: center;
+  }
+  .info {
+    padding: .8rem;
+    flex: 1;
+    color: #222;
+    display: flex;
+    flex-direction: column;
+  }
+  .title {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: .4rem;
+  }
+  .meta {
+    font-size: .9rem;
+    color: var(--muted);
+    margin-top: auto;
+  }
+  .fav {
+    border: none;
+    background: none;
+    font-size: 1.3rem;
+    cursor: pointer;
+    color: #e44;
+  }
+  #trendingTitle, #searchTitle {
+    color: #fff;
+    margin: 1rem 0 .6rem;
+    font-weight: 600;
+  }
+  .load-more {
+    display: block;
+    margin: 1rem auto;
+    padding: .6rem 1rem;
+    border-radius: 8px;
+    border: none;
+    background: #ffeb3b;
+    color: #222;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .load-more:hover { background: #fdd835; }
+
+  @media (max-width:520px) {
+    input { width: 180px; }
+    h1 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎬 Movie Explorer • Ranbridge</h1>
+      <div class="controls">
+        <input id="query" placeholder="Search movies like Avatar, KGF, Leo..." aria-label="Search movies" />
+        <button id="searchBtn">Search</button>
+      </div>
+    </header>
+
+    <section class="featured">
+      <div class="featured-card">
+        <img src="https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg" alt="Avatar: The Way of Water">
+        <span>Avatar: The Way of Water</span>
+      </div>
+      <div class="featured-card">
+        <img src="https://image.tmdb.org/t/p/w500/kuf6dutpsT0vSVehic3EZIqkOBt.jpg" alt="Pushpa">
+        <span>Pushpa: The Rise</span>
+      </div>
+      <div class="featured-card">
+        <img src="https://image.tmdb.org/t/p/w500/jku9E0a6DkF4bQfPiwq4S7nOuzD.jpg" alt="Leo">
+        <span>Leo</span>
+      </div>
+      <div class="featured-card">
+        <img src="https://image.tmdb.org/t/p/w500/pMyJg7Y0iF3R3OJb0aYwD2tC5Tf.jpg" alt="KGF Chapter 2">
+        <span>KGF: Chapter 2</span>
+      </div>
+      <div class="featured-card">
+        <img src="https://image.tmdb.org/t/p/w500/h8Rb9gBr48ODIwYUttZNYeMWeUU.jpg" alt="RRR">
+        <span>RRR</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="trendingTitle">🔥 Trending Movies</h2>
+      <div id="trending" class="grid"></div>
+    </section>
+
+    <section style="margin-top:1.5rem">
+      <h2 id="searchTitle">🔍 Search Results</h2>
+      <div id="results" class="grid"></div>
+      <button id="loadMore" class="load-more" style="display:none">Load More</button>
+    </section>
+  </div>
+
+<script>
+const TMDB_API_KEY = 'e547e17d4e91f3e62a571655cd1ccaff';
+const TMDB_IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+const TRENDING_EL = document.getElementById('trending');
+const RESULTS_EL = document.getElementById('results');
+const SEARCH_BTN = document.getElementById('searchBtn');
+const QUERY_INPUT = document.getElementById('query');
+const LOAD_MORE_BTN = document.getElementById('loadMore');
+const STORAGE_KEY = 'ranbridge_movie_favorites_v1';
+
+let searchPage = 1, currentQuery = '';
+
+function getFavorites(){ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+function toggleFav(id){
+  let f=getFavorites();
+  if(f.includes(id)){f=f.filter(x=>x!==id);} else f.push(id);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(f));
+  renderFavoritesUI();
+}
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstChild; }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function movieCard(movie){
+  const poster = movie.poster_path ? TMDB_IMG_BASE + movie.poster_path : '';
+  const favs = getFavorites();
+  const favClass = favs.includes(movie.id) ? '❤️' : '🤍';
+  return `
+    <div class="card" data-id="${movie.id}">
+      <div class="poster" style="background-image:url('${poster}');"></div>
+      <div class="info">
+        <div class="title">${escapeHtml(movie.title || movie.name)}</div>
+        <div class="meta">⭐ ${movie.vote_average || '-'} | ${movie.release_date ? movie.release_date.slice(0,4) : '-'}</div>
+        <button class="fav" onclick="onFavClick(event, ${movie.id})">${favClass}</button>
+      </div>
+    </div>`;
+}
+
+async function loadTrending(){
+  TRENDING_EL.innerHTML = '<div>Loading...</div>';
+  try {
+    const res = await fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${TMDB_API_KEY}`);
+    const data = await res.json();
+    TRENDING_EL.innerHTML = (data.results || []).slice(0,12).map(movieCard).join('');
+  } catch {
+    TRENDING_EL.innerHTML = '<div>Error loading trending movies.</div>';
+  }
+}
+
+async function searchMovies(q,page=1){
+  if(!q) return;
+  if(page===1) RESULTS_EL.innerHTML = '<div>Searching...</div>';
+  try {
+    const res = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(q)}&page=${page}`);
+    const data = await res.json();
+    if(page===1) RESULTS_EL.innerHTML = (data.results||[]).map(movieCard).join('');
+    else RESULTS_EL.insertAdjacentHTML('beforeend',(data.results||[]).map(movieCard).join(''));
+    if(data.page && data.page < data.total_pages) LOAD_MORE_BTN.style.display='block';
+    else LOAD_MORE_BTN.style.display='none';
+  } catch {
+    RESULTS_EL.innerHTML = '<div>Error loading search results.</div>';
+  }
+}
+
+SEARCH_BTN.addEventListener('click', ()=>{
+  currentQuery = QUERY_INPUT.value.trim();
+  if(!currentQuery) return;
+  searchPage=1;
+  searchMovies(currentQuery,1);
+});
+QUERY_INPUT.addEventListener('keypress', e=>{ if(e.key==='Enter') SEARCH_BTN.click(); });
+LOAD_MORE_BTN.addEventListener('click', ()=>{ if(!currentQuery) return; searchPage++; searchMovies(currentQuery, searchPage); });
+
+function renderFavoritesUI(){
+  const favs = getFavorites();
+  document.querySelectorAll('.card').forEach(card=>{
+    const id = Number(card.dataset.id);
+    const btn = card.querySelector('.fav');
+    if(btn) btn.textContent = favs.includes(id)?'❤️':'🤍';
+  });
+}
+window.onFavClick=(e,id)=>{e.stopPropagation();toggleFav(id);};
+
+loadTrending();
+</script>
+</body>
+</html>
